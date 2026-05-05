@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>K. Vishali — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d1a;--bg2:#12122a;--bg3:#1a1a35;
+  --gold:#e8c56d;--gold2:#f5d78e;--accent:#6d8fe8;
+  --text:#e8e8f0;--muted:#9090b0;--card:#16163a;--border:#2a2a55;
+  --radius:14px;--shadow:0 8px 32px rgba(0,0,0,.4);
+  --fh:'Playfair Display',serif;--fb:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);font-size:16px;line-height:1.7;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{max-width:100%}
+input,textarea,select{font-family:var(--fb);font-size:14px}
+
+/* NAV */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;align-items:center;gap:1.5rem;
+  padding:0 2.5rem;height:65px;background:rgba(13,13,26,.95);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);transition:box-shadow .3s}
+.navbar.scrolled{box-shadow:0 4px 30px rgba(0,0,0,.5)}
+.nav-brand{font-family:var(--fh);font-size:1.4rem;color:var(--gold);font-weight:700;flex-shrink:0}
+.nav-links{display:flex;gap:.2rem;list-style:none;flex:1}
+.nav-links a{padding:.4rem .8rem;border-radius:8px;color:var(--muted);font-size:.88rem;font-weight:500;transition:all .2s}
+.nav-links a:hover{color:var(--gold);background:rgba(232,197,109,.1)}
+.nav-resume{padding:.4rem 1.1rem;border:1.5px solid var(--gold);border-radius:8px;color:var(--gold);
+  font-size:.85rem;font-weight:600;transition:all .2s;flex-shrink:0;cursor:pointer}
+.nav-resume:hover{background:var(--gold);color:var(--bg)}
+
+/* FAB */
+.fab-edit{position:fixed;bottom:2rem;right:2rem;z-index:1100;width:56px;height:56px;border-radius:50%;
+  background:var(--gold);color:var(--bg);border:none;cursor:pointer;font-size:1.2rem;
+  box-shadow:0 4px 20px rgba(232,197,109,.5);transition:all .3s;display:flex;align-items:center;justify-content:center}
+.fab-edit:hover{transform:scale(1.1) rotate(15deg);box-shadow:0 6px 30px rgba(232,197,109,.7)}
+
+/* OVERLAY */
+.panel-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1150;backdrop-filter:blur(3px)}
+.panel-overlay.open{display:block}
+
+/* EDIT PANEL */
+.edit-panel{position:fixed;top:0;right:-560px;width:540px;height:100vh;
+  background:var(--bg2);border-left:1px solid var(--border);
+  z-index:1200;overflow-y:auto;transition:right .35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+.edit-panel.open{right:0}
+.panel-header{display:flex;align-items:center;justify-content:space-between;
+  padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--bg3)}
+.panel-header h2{font-family:var(--fh);font-size:1.1rem;color:var(--gold)}
+.panel-header button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.3rem;transition:color .2s}
+.panel-header button:hover{color:var(--text)}
+.panel-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto;background:var(--bg3)}
+.tab-btn{padding:.55rem .8rem;background:none;border:none;color:var(--muted);cursor:pointer;font-size:.78rem;
+  font-weight:500;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tab-content{display:none;padding:1.2rem 1.5rem;flex-direction:column;gap:.6rem}
+.tab-content.active{display:flex}
+.tab-content label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:.2rem}
+.tab-content input,.tab-content textarea{background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  color:var(--text);padding:.6rem .9rem;width:100%;transition:border-color .2s;resize:vertical}
+.tab-content input:focus,.tab-content textarea:focus{outline:none;border-color:var(--gold)}
+.save-btn{margin-top:.6rem;padding:.7rem;border-radius:10px;background:var(--gold);color:var(--bg);
+  font-weight:700;border:none;cursor:pointer;font-size:.9rem;transition:all .2s}
+.save-btn:hover{background:var(--gold2);transform:translateY(-1px)}
+.add-row{display:flex;gap:.5rem}
+.add-row input{flex:1}
+.add-row button,.add-block button{padding:.5rem .9rem;background:var(--accent);color:white;border:none;
+  border-radius:8px;cursor:pointer;font-weight:600;font-size:.82rem;transition:all .2s;white-space:nowrap}
+.add-block{display:flex;flex-direction:column;gap:.45rem;margin-bottom:.3rem}
+.add-block button{align-self:flex-end;margin-top:.2rem}
+.edit-list{display:flex;flex-direction:column;gap:.45rem;margin-top:.3rem}
+.edit-list-item{display:flex;align-items:center;justify-content:space-between;
+  background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:.55rem .9rem;gap:.5rem}
+.edit-list-item span{font-size:.85rem;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.del-btn{background:none;border:none;color:#e87d6d;cursor:pointer;font-size:.95rem;flex-shrink:0}
+.del-btn:hover{transform:scale(1.2)}
+.msg-header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+.msg-header-row h3{font-size:.95rem;color:var(--text)}
+.clear-btn{background:#e87d6d;color:white;border:none;border-radius:6px;padding:.3rem .7rem;cursor:pointer;font-size:.78rem}
+.msg-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:.9rem;margin-bottom:.6rem}
+.msg-card .msg-meta{font-size:.76rem;color:var(--muted);margin-bottom:.3rem}
+.msg-card .msg-subject{font-weight:600;font-size:.88rem;color:var(--gold);margin-bottom:.3rem}
+.msg-card .msg-body{font-size:.85rem;color:var(--text)}
+.no-msgs{color:var(--muted);font-size:.88rem;text-align:center;padding:2rem 0}
+.no-msgs i{display:block;font-size:2rem;margin-bottom:.5rem;opacity:.4}
+.setup-banner{background:rgba(232,197,109,.08);border:1px solid rgba(232,197,109,.3);border-radius:12px;
+  padding:1rem 1.2rem;font-size:.82rem;color:var(--gold);line-height:1.6}
+.setup-banner strong{display:block;margin-bottom:.3rem;font-size:.88rem}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding-top:65px}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 40%,#1e1e4a 0%,var(--bg) 70%)}
+.hero-bg::before{content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle,rgba(232,197,109,.05) 1px,transparent 1px);background-size:40px 40px}
+.hero-content{position:relative;text-align:center;padding:2rem 1rem;animation:fadeUp .9s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.hero-photo-wrap{margin-bottom:1.5rem}
+.hero-photo{width:160px;height:160px;border-radius:50%;object-fit:cover;
+  border:4px solid var(--gold);box-shadow:0 0 40px rgba(232,197,109,.3)}
+.hero-greeting{color:var(--muted);font-size:1rem;margin-bottom:.3rem}
+.hero h1{font-family:var(--fh);font-size:clamp(2.2rem,5vw,4rem);font-weight:900;line-height:1.1;margin-bottom:.6rem;
+  background:linear-gradient(135deg,#fff 0%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-role{font-size:1.1rem;color:var(--gold);font-weight:500;margin-bottom:.5rem}
+.hero-tagline{color:var(--muted);font-size:.95rem;margin-bottom:2rem;max-width:550px;margin-left:auto;margin-right:auto}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:2rem}
+.btn-primary{padding:.7rem 1.8rem;background:var(--gold);color:var(--bg);border-radius:50px;font-weight:700;
+  transition:all .25s;border:none;cursor:pointer;font-size:.95rem}
+.btn-primary:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(232,197,109,.4)}
+.btn-outline{padding:.7rem 1.8rem;border:2px solid var(--gold);color:var(--gold);border-radius:50px;
+  font-weight:700;transition:all .25s;font-size:.95rem;cursor:pointer;background:transparent}
+.btn-outline:hover{background:var(--gold);color:var(--bg);transform:translateY(-2px)}
+.hero-socials{display:flex;gap:1.2rem;justify-content:center;font-size:1.4rem}
+.hero-socials a{color:var(--muted);transition:all .2s}
+.hero-socials a:hover{color:var(--gold);transform:translateY(-3px)}
+
+/* STATS */
+.stats-bar{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  display:flex;justify-content:center;flex-wrap:wrap;gap:0}
+.stat-item{padding:1.5rem 3rem;text-align:center;border-right:1px solid var(--border)}
+.stat-item:last-child{border-right:none}
+.stat-num{font-family:var(--fh);font-size:2rem;font-weight:900;color:var(--gold)}
+.stat-label{color:var(--muted);font-size:.82rem}
+
+/* SECTIONS */
+.section{padding:5rem 0}
+.section-alt{background:var(--bg2)}
+.container{max-width:1100px;margin:0 auto;padding:0 2rem}
+.section-title{font-family:var(--fh);font-size:2.2rem;font-weight:900;color:var(--gold);margin-bottom:2.5rem;
+  position:relative;display:inline-block}
+.section-title::after{content:'';display:block;height:3px;width:60%;margin-top:.4rem;
+  background:linear-gradient(90deg,var(--gold),transparent)}
+
+/* ABOUT */
+.about-text p{color:var(--muted);margin-bottom:1rem;font-size:1rem;line-height:1.8}
+.about-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;margin-top:1.5rem}
+.info-item{display:flex;align-items:center;gap:.7rem;background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:.7rem 1rem;font-size:.88rem}
+.info-item i{color:var(--gold);font-size:.95rem;flex-shrink:0;width:16px;text-align:center}
+.info-item a{color:inherit}
+.info-item a:hover{color:var(--gold)}
+
+/* SKILLS */
+.skills-grid{display:flex;flex-wrap:wrap;gap:1rem}
+.skill-chip{display:flex;align-items:center;gap:.6rem;background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:.55rem 1.1rem;font-size:.88rem;font-weight:500;transition:all .2s;color:var(--text)}
+.skill-chip:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px)}
+.skill-chip i{color:var(--gold);font-size:1rem}
+
+/* PROJECTS */
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:1.8rem}
+.project-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;transition:all .3s;display:flex;flex-direction:column}
+.project-card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:var(--gold)}
+.project-img{width:100%;height:170px;object-fit:cover}
+.project-img-placeholder{height:170px;background:linear-gradient(135deg,var(--bg3),var(--bg2));
+  display:flex;align-items:center;justify-content:center}
+.project-img-placeholder i{font-size:3rem;color:var(--border)}
+.project-body{padding:1.3rem;flex:1;display:flex;flex-direction:column}
+.project-title{font-family:var(--fh);font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:.5rem}
+.project-desc{color:var(--muted);font-size:.88rem;flex:1;margin-bottom:1rem;line-height:1.7}
+.project-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem}
+.project-tag{background:var(--bg3);color:var(--accent);border-radius:6px;padding:.2rem .6rem;font-size:.75rem;font-weight:600}
+.project-links{display:flex;gap:.7rem}
+.project-links a{flex:1;text-align:center;padding:.5rem;border-radius:8px;font-size:.82rem;font-weight:600;transition:all .2s}
+.link-github{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+.link-github:hover{border-color:var(--text)}
+.link-demo{background:var(--gold);color:var(--bg)}
+.link-demo:hover{background:var(--gold2)}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:2rem}
+.timeline::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--border)}
+.timeline-item{position:relative;margin-bottom:2rem}
+.timeline-item::before{content:'';position:absolute;left:-2.45rem;top:.4rem;width:14px;height:14px;
+  border-radius:50%;background:var(--gold);border:2px solid var(--bg2)}
+.timeline-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.3rem 1.4rem;transition:border-color .2s}
+.timeline-card:hover{border-color:var(--gold)}
+.timeline-role{font-family:var(--fh);font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:.2rem}
+.timeline-company{color:var(--gold);font-weight:600;font-size:.9rem}
+.timeline-meta{color:var(--muted);font-size:.8rem;margin-bottom:.6rem;display:flex;gap:1rem;flex-wrap:wrap;margin-top:.2rem}
+.timeline-desc{color:var(--muted);font-size:.88rem;line-height:1.7}
+
+/* CERTS */
+.certs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem}
+.cert-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.3rem;display:flex;gap:1rem;align-items:flex-start;transition:all .2s}
+.cert-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.cert-icon{font-size:1.8rem;color:var(--gold);flex-shrink:0}
+.cert-title{font-weight:700;font-size:.9rem;color:var(--text);margin-bottom:.2rem}
+.cert-issuer{color:var(--muted);font-size:.8rem;margin-bottom:.3rem}
+.cert-date{color:var(--muted);font-size:.76rem}
+.cert-link{display:inline-block;margin-top:.4rem;color:var(--accent);font-size:.8rem;font-weight:600}
+.cert-link:hover{text-decoration:underline}
+
+/* CONTACT */
+.contact-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:3rem}
+.contact-info h3{font-family:var(--fh);font-size:1.4rem;color:var(--text);margin-bottom:1.5rem}
+.contact-item{display:flex;align-items:center;gap:.8rem;margin-bottom:.9rem;color:var(--muted)}
+.contact-item i{color:var(--gold);width:18px;text-align:center}
+.social-links{display:flex;flex-direction:column;gap:.7rem;margin-top:1.5rem}
+.social-links a{display:flex;align-items:center;gap:.7rem;color:var(--text);font-weight:500;transition:color .2s;font-size:.9rem}
+.social-links a:hover{color:var(--gold)}
+.form-group{margin-bottom:.9rem}
+.form-group input,.form-group textarea{width:100%;background:var(--card);border:1px solid var(--border);
+  border-radius:10px;color:var(--text);padding:.8rem 1rem;font-size:.92rem;transition:border-color .2s;resize:vertical}
+.form-group input:focus,.form-group textarea:focus{outline:none;border-color:var(--gold)}
+.full-w{width:100%}
+.form-success{margin-top:.8rem;padding:.8rem 1rem;background:rgba(100,200,100,.1);
+  border:1px solid rgba(100,200,100,.3);border-radius:10px;color:#7ee87e;font-size:.88rem}
+.form-error{margin-top:.8rem;padding:.8rem 1rem;background:rgba(232,125,109,.1);
+  border:1px solid rgba(232,125,109,.3);border-radius:10px;color:#e87d6d;font-size:.88rem}
+
+/* FOOTER */
+.footer{border-top:1px solid var(--border);padding:1.8rem;text-align:center}
+.footer-inner{display:flex;align-items:center;justify-content:center;gap:1.5rem;color:var(--muted);font-size:.85rem;flex-wrap:wrap}
+.footer-inner .fn{color:var(--gold);font-weight:700}
+
+/* TOAST */
+#toast{position:fixed;bottom:5.5rem;right:2rem;z-index:9999;background:#2a2a55;color:var(--gold);
+  padding:.6rem 1.3rem;border-radius:10px;font-size:.88rem;font-weight:600;
+  box-shadow:0 4px 20px rgba(0,0,0,.4);transition:opacity .4s;pointer-events:none;opacity:0}
+
+.empty-state{text-align:center;color:var(--muted);padding:2.5rem 0;font-size:.9rem}
+.empty-state i{font-size:2.2rem;display:block;margin-bottom:.6rem;opacity:.4}
+
+@media(max-width:768px){
+  .nav-links{display:none}
+  .contact-grid{grid-template-columns:1fr}
+  .edit-panel{width:100vw;right:-100vw}
+  .stat-item{padding:1.2rem 1.5rem;border-right:none;border-bottom:1px solid var(--border)}
+}
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+<button class="fab-edit" onclick="togglePanel()" title="Edit Portfolio"><i class="fas fa-pen"></i></button>
+<div class="panel-overlay" id="panelOverlay" onclick="closePanel()"></div>
+
+<!-- EDIT PANEL -->
+<div class="edit-panel" id="editPanel">
+  <div class="panel-header">
+    <h2><i class="fas fa-sliders-h"></i> Edit Portfolio</h2>
+    <button onclick="closePanel()"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="panel-tabs">
+    <button class="tab-btn active" onclick="switchTab('profile')">👤 Profile</button>
+    <button class="tab-btn" onclick="switchTab('skills')">⚡ Skills</button>
+    <button class="tab-btn" onclick="switchTab('projects')">🗂 Projects</button>
+    <button class="tab-btn" onclick="switchTab('certs')">🏅 Certs</button>
+    <button class="tab-btn" onclick="switchTab('experience')">💼 Exp</button>
+    <button class="tab-btn" onclick="switchTab('education')">🎓 Edu</button>
+    <button class="tab-btn" onclick="switchTab('messages')">📬 Msgs</button>
+    <button class="tab-btn" onclick="switchTab('emailsetup')" style="color:#f5d78e">⚙️ Email</button>
+  </div>
+
+  <div class="tab-content active" id="tab-profile">
+    <label>Full Name</label><input id="e_name" placeholder="Your Name"/>
+    <label>Role / Title</label><input id="e_role" placeholder="e.g. AI & ML Student"/>
+    <label>Tagline</label><input id="e_tagline" placeholder="Short catchy line"/>
+    <label>Email</label><input id="e_email" placeholder="you@email.com"/>
+    <label>Phone</label><input id="e_phone" placeholder="+91 XXXXX XXXXX"/>
+    <label>Location</label><input id="e_location" placeholder="City, State, Country"/>
+    <label>LinkedIn URL</label><input id="e_linkedin" placeholder="https://linkedin.com/in/..."/>
+    <label>GitHub URL</label><input id="e_github" placeholder="https://github.com/..."/>
+    <label>LeetCode URL</label><input id="e_leetcode" placeholder="https://leetcode.com/u/..."/>
+    <label>College Name</label><input id="e_college" placeholder="Your College"/>
+    <label>CGPA</label><input id="e_cgpa" placeholder="e.g. 8.59"/>
+    <label>About Paragraph 1</label><textarea id="e_about1" rows="4"></textarea>
+    <label>About Paragraph 2</label><textarea id="e_about2" rows="4"></textarea>
+    <label>Profile Photo URL</label><input id="e_photo" placeholder="https://... image link"/>
+    <button class="save-btn" onclick="saveProfile()">💾 Save Profile — Updates Page Instantly</button>
+  </div>
+
+  <div class="tab-content" id="tab-skills">
+    <label>Add New Skill</label>
+    <div class="add-row">
+      <input id="new_skill" placeholder="Skill name e.g. React.js"/>
+      <input id="new_skill_icon" placeholder="Icon e.g. fab fa-react" style="max-width:160px"/>
+      <button onclick="addSkill()">Add</button>
+    </div>
+    <small style="color:var(--muted);font-size:.74rem">Icons: fab fa-python, fas fa-brain, fas fa-database, fab fa-js, fab fa-github …</small>
+    <div id="skills_list" class="edit-list"></div>
+    <button class="save-btn" onclick="saveSection('skills')">💾 Save Skills</button>
+  </div>
+
+  <div class="tab-content" id="tab-projects">
+    <label>Add New Project</label>
+    <div class="add-block">
+      <input id="p_title" placeholder="Project Title"/>
+      <textarea id="p_desc" rows="3" placeholder="Description"></textarea>
+      <input id="p_tech" placeholder="Tech stack (comma separated)"/>
+      <input id="p_github" placeholder="GitHub URL"/>
+      <input id="p_demo" placeholder="Live Demo URL (optional)"/>
+      <input id="p_img" placeholder="Preview Image URL (optional)"/>
+      <button onclick="addProject()">+ Add Project</button>
+    </div>
+    <div id="projects_list" class="edit-list"></div>
+    <button class="save-btn" onclick="saveSection('projects')">💾 Save Projects</button>
+  </div>
+
+  <div class="tab-content" id="tab-certs">
+    <label>Add New Certification</label>
+    <div class="add-block">
+      <input id="c_title" placeholder="Certification Title"/>
+      <input id="c_issuer" placeholder="Issuer (e.g. Forage, Google)"/>
+      <input id="c_date" placeholder="Date (e.g. Aug 2025)"/>
+      <input id="c_link" placeholder="Certificate URL"/>
+      <button onclick="addCert()">+ Add Cert</button>
+    </div>
+    <div id="certs_list" class="edit-list"></div>
+    <button class="save-btn" onclick="saveSection('certs')">💾 Save Certs</button>
+  </div>
+
+  <div class="tab-content" id="tab-experience">
+    <label>Add Experience / Achievement</label>
+    <div class="add-block">
+      <input id="ex_role" placeholder="Role / Position / Award"/>
+      <input id="ex_company" placeholder="Company / Event / Organization"/>
+      <input id="ex_duration" placeholder="Duration (e.g. Jun 2024 – Aug 2024)"/>
+      <input id="ex_type" placeholder="Type (Internship / Hackathon / Freelance)"/>
+      <textarea id="ex_desc" rows="3" placeholder="What you did / achieved"></textarea>
+      <button onclick="addExperience()">+ Add</button>
+    </div>
+    <div id="experience_list" class="edit-list"></div>
+    <button class="save-btn" onclick="saveExperience()">💾 Save Experience</button>
+  </div>
+
+  <div class="tab-content" id="tab-education">
+    <label>Add Education</label>
+    <div class="add-block">
+      <input id="edu_degree" placeholder="Degree (e.g. B.E. CSE AI & ML)"/>
+      <input id="edu_school" placeholder="School / College"/>
+      <input id="edu_year" placeholder="Year (e.g. 2024 – 2028)"/>
+      <input id="edu_grade" placeholder="Grade / CGPA (optional)"/>
+      <button onclick="addEducation()">+ Add Education</button>
+    </div>
+    <div id="education_list" class="edit-list"></div>
+    <button class="save-btn" onclick="saveSection('education')">💾 Save Education</button>
+  </div>
+
+  <div class="tab-content" id="tab-messages">
+    <div class="msg-header-row">
+      <h3>📬 Received Messages</h3>
+      <button class="clear-btn" onclick="clearMessages()">Clear All</button>
+    </div>
+    <div id="messages_list"></div>
+  </div>
+
+  <div class="tab-content" id="tab-emailsetup">
+    <div class="setup-banner">
+      <strong>⚙️ EmailJS Setup — receive messages on Gmail (FREE)</strong>
+      Fill these 3 fields once to get contact form emails delivered to your Gmail.
+    </div>
+    <label>EmailJS Public Key</label><input id="setup_pubkey" placeholder="Paste your EmailJS Public Key"/>
+    <label>EmailJS Service ID</label><input id="setup_serviceid" placeholder="e.g. service_xxxxxxx"/>
+    <label>EmailJS Template ID</label><input id="setup_templateid" placeholder="e.g. template_xxxxxxx"/>
+    <button class="save-btn" onclick="saveEmailConfig()">💾 Save Email Config</button>
+    <div style="margin-top:.8rem;padding:1rem;background:var(--bg3);border-radius:10px;font-size:.8rem;color:var(--muted);line-height:1.8">
+      <strong style="color:var(--text)">Setup steps (5 min):</strong><br>
+      1. Go to <a href="https://emailjs.com" target="_blank" style="color:var(--accent)">emailjs.com</a> → Sign up free<br>
+      2. Add Email Service → Connect Gmail<br>
+      3. Create Email Template — use: <code style="color:var(--gold)">{{from_name}} {{from_email}} {{subject}} {{message}}</code><br>
+      4. Copy Public Key → paste above → Save
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="navbar" id="navbar">
+  <div class="nav-brand" id="nav_name">K. Vishali</div>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#certifications">Certs</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button onclick="downloadResume()" class="nav-resume">Resume ↗</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-photo-wrap">
+      <img id="hero_photo" src="https://via.placeholder.com/180x180/1a1a2e/e8c56d?text=KV" alt="K. Vishali" class="hero-photo"/>
+    </div>
+    <p class="hero-greeting">Hello, I'm</p>
+    <h1 id="hero_name">K. Vishali</h1>
+    <p class="hero-role" id="hero_role">B.E. CSE – AI &amp; ML Engineering Student</p>
+    <p class="hero-tagline" id="hero_tagline">2nd Year · Muthayammal Engineering College · Building Real-World AI Solutions</p>
+    <div class="hero-btns">
+      <a href="#projects" class="btn-primary">View Projects</a>
+      <button onclick="downloadResume()" class="btn-outline">📄 Download Resume</button>
+    </div>
+    <div class="hero-socials">
+      <a id="hero_github" href="https://github.com/vishalikannan707-ux" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
+      <a id="hero_linkedin" href="https://www.linkedin.com/in/vishali-kannan-142b2a310" target="_blank" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+      <a id="hero_email_link" href="mailto:vishalikannan707@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num">2</div><div class="stat-label">Projects Built</div></div>
+  <div class="stat-item"><div class="stat-num">8.59</div><div class="stat-label">CGPA</div></div>
+  <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">Certifications</div></div>
+  <div class="stat-item"><div class="stat-num">4+</div><div class="stat-label">Languages Known</div></div>
+</div>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+  <div class="container">
+    <h2 class="section-title">About Me</h2>
+    <div class="about-text">
+      <p id="about_p1">2nd-year B.E. CSE (AI &amp; ML) undergraduate with foundational programming skills in Python, JavaScript, HTML/CSS, SQL, and C/C++. Built two self-developed projects from scratch, demonstrating initiative and real problem-solving ability.</p>
+      <p id="about_p2">Seeking a stipend-based internship in AI/ML or Data Science to grow technical depth through hands-on professional experience. Open to remote &amp; on-site roles and available for immediate joining.</p>
+      <div class="about-info-grid">
+        <div class="info-item"><i class="fas fa-graduation-cap"></i><span id="about_college">Muthayammal Engineering College, Rasipuram</span></div>
+        <div class="info-item"><i class="fas fa-star"></i><span>CGPA: <span id="about_cgpa">8.59</span></span></div>
+        <div class="info-item"><i class="fas fa-envelope"></i><a id="about_email" href="mailto:vishalikannan707@gmail.com">vishalikannan707@gmail.com</a></div>
+        <div class="info-item"><i class="fas fa-phone"></i><span id="about_phone">+91 7397095874</span></div>
+        <div class="info-item"><i class="fas fa-map-marker-alt"></i><span id="about_location">Tamil Nadu, India</span></div>
+        <div class="info-item"><i class="fab fa-linkedin"></i><a id="about_linkedin" href="https://www.linkedin.com/in/vishali-kannan-142b2a310" target="_blank">linkedin.com/in/vishali-kannan</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section class="section section-alt" id="skills">
+  <div class="container">
+    <h2 class="section-title">Technical Skills</h2>
+    <div class="skills-grid" id="skills_display"></div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="section" id="projects">
+  <div class="container">
+    <h2 class="section-title">Projects</h2>
+    <div class="projects-grid" id="projects_display"></div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="section section-alt" id="experience">
+  <div class="container">
+    <h2 class="section-title">Experience &amp; Interests</h2>
+    <div class="timeline" id="experience_display"></div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section class="section" id="certifications">
+  <div class="container">
+    <h2 class="section-title">Certifications</h2>
+    <div class="certs-grid" id="certs_display"></div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section class="section section-alt" id="education">
+  <div class="container">
+    <h2 class="section-title">Education</h2>
+    <div class="timeline" id="education_display"></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section" id="contact">
+  <div class="container">
+    <h2 class="section-title">Contact Me</h2>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <h3>Let's Connect</h3>
+        <div class="contact-item"><i class="fas fa-envelope"></i><span id="c_email_display">vishalikannan707@gmail.com</span></div>
+        <div class="contact-item"><i class="fas fa-phone"></i><span id="c_phone_display">+91 7397095874</span></div>
+        <div class="contact-item"><i class="fas fa-map-marker-alt"></i><span id="c_location_display">Tamil Nadu, India</span></div>
+        <div class="social-links">
+          <a id="c_github" href="https://github.com/vishalikannan707-ux" target="_blank"><i class="fab fa-github"></i> GitHub</a>
+          <a id="c_linkedin" href="https://www.linkedin.com/in/vishali-kannan-142b2a310" target="_blank"><i class="fab fa-linkedin"></i> LinkedIn</a>
+        </div>
+      </div>
+      <div class="contact-form-wrap">
+        <div class="form-group"><input id="f_name" type="text" placeholder="Your Name"/></div>
+        <div class="form-group"><input id="f_email" type="email" placeholder="Your Email"/></div>
+        <div class="form-group"><input id="f_phone_form" type="text" placeholder="Your Phone (optional)"/></div>
+        <div class="form-group"><input id="f_subject" type="text" placeholder="Subject"/></div>
+        <div class="form-group"><textarea id="f_message" rows="5" placeholder="Your Message"></textarea></div>
+        <button class="btn-primary full-w" onclick="sendMessage()" id="send_btn">Send Message <i class="fas fa-paper-plane"></i></button>
+        <div id="form_success" class="form-success" style="display:none"></div>
+        <div id="form_error" class="form-error" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <span class="fn" id="footer_name">K. Vishali</span>
+    <span>&copy; <span id="footer_year"></span></span>
+    <span>Made by Vishali&amp; lots of positive energy</span>
+  </div>
+</footer>
+
+<script>
+// ══════════════════════════════════════════
+//  RESUME DOWNLOAD (placeholder — replace with real base64)
+// ══════════════════════════════════════════
+function downloadResume(){
+  showToast('📄 Add your resume base64 in RESUME_B64 variable!');
+}
+
+// ══════════════════════════════════════════
+//  DATABASE — ALL DATA FROM K. VISHALI'S RESUME
+// ══════════════════════════════════════════
+const DEFAULTS = {
+  profile:{
+    name:"K. Vishali",
+    role:"B.E. CSE – AI & ML Engineering Student",
+    tagline:"2nd Year · Muthayammal Engineering College · Building Real-World AI Solutions",
+    email:"vishalikannan707@gmail.com",
+    phone:"+91 7397095874",
+    location:"Tamil Nadu, India",
+    linkedin:"https://www.linkedin.com/in/vishali-kannan-142b2a310",
+    github:"https://github.com/vishalikannan707-ux",
+    leetcode:"",
+    college:"Muthayammal Engineering College, Rasipuram",
+    cgpa:"8.59",
+    about1:"2nd-year B.E. CSE (AI & ML) undergraduate with foundational programming skills in Python, JavaScript, HTML/CSS, SQL, and C/C++. Built two self-developed projects from scratch, demonstrating initiative and real problem-solving ability.",
+    about2:"Seeking a stipend-based internship in AI/ML or Data Science to grow technical depth through hands-on professional experience. Open to remote & on-site roles and available for immediate joining.",
+    photo:"https://via.placeholder.com/180x180/1a1a2e/e8c56d?text=KV"
+  },
+  skills:[
+    {id:1,  name:"Python",                     icon:"fab fa-python"},
+    {id:2,  name:"JavaScript",                 icon:"fab fa-js"},
+    {id:3,  name:"C",                          icon:"fas fa-code"},
+    {id:4,  name:"C++",                        icon:"fas fa-code"},
+    {id:5,  name:"SQL",                        icon:"fas fa-database"},
+    {id:6,  name:"HTML5",                      icon:"fab fa-html5"},
+    {id:7,  name:"CSS3",                       icon:"fab fa-css3-alt"},
+    {id:8,  name:"Git & GitHub",               icon:"fab fa-github"},
+    {id:9,  name:"VS Code",                    icon:"fas fa-laptop-code"},
+    {id:10, name:"Jupyter Notebook",           icon:"fas fa-book-open"},
+    {id:11, name:"Data Structures & Algorithms",icon:"fas fa-sitemap"},
+    {id:12, name:"OOP",                        icon:"fas fa-cube"},
+    {id:13, name:"RDBMS",                      icon:"fas fa-table"},
+    {id:14, name:"Cybersecurity Fundamentals", icon:"fas fa-shield-alt"},
+    {id:15, name:"NumPy (Learning)",           icon:"fas fa-brain"},
+    {id:16, name:"Pandas (Learning)",          icon:"fas fa-chart-bar"},
+    {id:17, name:"scikit-learn (Learning)",    icon:"fas fa-robot"},
+    {id:18, name:"Machine Learning (Learning)",icon:"fas fa-network-wired"}
+  ],
+  projects:[
+    {
+      id:1,
+      title:"Cyber Incident Portal",
+      desc:"Full-stack web portal for reporting, tracking, and managing cybersecurity incidents within an organization. Designed a relational database schema for incident records, user roles, and resolution status. Implemented secure user authentication and role-based access control (RBAC) for admin and regular users.",
+      tech:"HTML/CSS,JavaScript,Python,SQL,RBAC,Authentication",
+      github:"https://github.com/vishalikannan707-ux/cyberportal",
+      demo:"",
+      img:""
+    },
+    {
+      id:2,
+      title:"Emergency Crowd Management System",
+      desc:"Crowd density monitoring system using ML models to detect and predict overcrowding situations. Implemented automated alert mechanisms to notify authorities when crowd levels exceed predefined safety thresholds. Integrated data visualization dashboards to display crowd flow patterns and support emergency decision-making.",
+      tech:"Python,Machine Learning,Data Analysis,Data Visualization",
+      github:"https://github.com/vishalikannan707-ux/crowd-management-system",
+      demo:"",
+      img:""
+    }
+  ],
+  certs:[
+    {id:1, title:"Deloitte – Data Analytics Job Simulation",       issuer:"Forage",        date:"Aug 2025", link:""},
+    {id:2, title:"Tata – GenAI Powered Data Analytics Simulation", issuer:"Forage",        date:"Aug 2025", link:""},
+    {id:3, title:"Google Play Academy – Store Listing Certificate", issuer:"Google / ULSA", date:"Sep 2025", link:""}
+  ],
+  experience:[
+    {
+      id:1,
+      role:"Internship Interests",
+      company:"Open to Opportunities",
+      duration:"Immediate Joining",
+      type:"Seeking",
+      desc:"Open to stipend-based internships in: Data Science / ML / AI Engineering · Data Analytics & Business Intelligence · Full-Stack Web Development (Python backend) · Cybersecurity / Security Engineering. Available for remote & on-site roles."
+    }
+  ],
+  education:[
+    {
+      id:1,
+      degree:"B.E. – CSE (Artificial Intelligence & Machine Learning)",
+      school:"Muthayammal Engineering College, Rasipuram",
+      year:"2024 – 2028 (Pursuing)",
+      grade:"CGPA: 8.59 / 10"
+    },
+    {
+      id:2,
+      degree:"HSC – Class XII",
+      school:"Little Flower Mat. Hr. Sec. School, Karur",
+      year:"Completed 2024",
+      grade:""
+    }
+  ],
+  emailConfig:{publicKey:"",serviceId:"",templateId:""}
+};
+
+function dbGet(k){try{const v=localStorage.getItem('pf_'+k);return v?JSON.parse(v):null}catch{return null}}
+function dbSet(k,v){try{localStorage.setItem('pf_'+k,JSON.stringify(v))}catch(e){console.warn('Storage error',e)}}
+
+let profile    = dbGet('profile')    || {...DEFAULTS.profile};
+let skills     = dbGet('skills')     || [...DEFAULTS.skills];
+let projects   = dbGet('projects')   || [...DEFAULTS.projects];
+let certs      = dbGet('certs')      || [...DEFAULTS.certs];
+let experience = dbGet('experience') || [...DEFAULTS.experience];
+let education  = dbGet('education')  || [...DEFAULTS.education];
+let messages   = dbGet('messages')   || [];
+let emailCfg   = dbGet('emailConfig')|| {...DEFAULTS.emailConfig};
+
+let _uid = Date.now();
+function uid(){return ++_uid}
+
+function applyProfile(){
+  const p = profile;
+  const setText = (id, val) => { const el=document.getElementById(id); if(el) el.textContent = val||''; };
+  const setHref = (id, val) => { const el=document.getElementById(id); if(el) el.setAttribute('href', val||'#'); };
+  const setSrc  = (id, val) => { const el=document.getElementById(id); if(el && val) el.src = val; };
+
+  setText('nav_name',           p.name);
+  setText('hero_name',          p.name);
+  setText('hero_role',          p.role);
+  setText('hero_tagline',       p.tagline);
+  setText('about_p1',           p.about1);
+  setText('about_p2',           p.about2);
+  setText('about_college',      p.college);
+  setText('about_cgpa',         p.cgpa);
+  setText('about_phone',        p.phone);
+  setText('about_location',     p.location);
+  setText('c_email_display',    p.email);
+  setText('c_phone_display',    p.phone);
+  setText('c_location_display', p.location);
+  setText('footer_name',        p.name);
+
+  const ael = document.getElementById('about_email');
+  if(ael){ ael.textContent = p.email||''; ael.setAttribute('href','mailto:'+(p.email||'')); }
+
+  setHref('hero_github',     p.github||'#');
+  setHref('hero_linkedin',   p.linkedin||'#');
+  setHref('hero_email_link', p.email ? 'mailto:'+p.email : '#');
+  setHref('about_linkedin',  p.linkedin||'#');
+  setHref('c_github',        p.github||'#');
+  setHref('c_linkedin',      p.linkedin||'#');
+
+  setSrc('hero_photo', p.photo);
+}
+
+function renderSkills(){
+  const g=document.getElementById('skills_display');
+  if(g) g.innerHTML = skills.length
+    ? skills.map(s=>`<div class="skill-chip"><i class="${s.icon||'fas fa-star'}"></i>${s.name}</div>`).join('')
+    : `<div class="empty-state"><i class="fas fa-code"></i>No skills yet</div>`;
+  const l=document.getElementById('skills_list');
+  if(l) l.innerHTML = skills.map(s=>`
+    <div class="edit-list-item">
+      <i class="${s.icon||'fas fa-star'}" style="color:var(--gold);margin-right:.4rem;flex-shrink:0"></i>
+      <span>${s.name}</span>
+      <button class="del-btn" onclick="deleteItem('skills',${s.id})"><i class="fas fa-trash"></i></button>
+    </div>`).join('');
+}
+
+function renderProjects(){
+  const g=document.getElementById('projects_display');
+  if(!g) return;
+  if(!projects.length){ g.innerHTML=`<div class="empty-state"><i class="fas fa-folder-open"></i>No projects yet</div>`; return; }
+  g.innerHTML = projects.map(p=>{
+    const tags = p.tech.split(',').filter(t=>t.trim()).map(t=>`<span class="project-tag">${t.trim()}</span>`).join('');
+    const img  = p.img ? `<img src="${p.img}" class="project-img" alt="${p.title}">` : `<div class="project-img-placeholder"><i class="fas fa-code"></i></div>`;
+    const gb   = p.github ? `<a href="${p.github}" target="_blank" class="link-github"><i class="fab fa-github"></i> Code</a>` : '';
+    const db   = p.demo   ? `<a href="${p.demo}"   target="_blank" class="link-demo"><i class="fas fa-external-link-alt"></i> Live Demo</a>` : '';
+    return `<div class="project-card">${img}
+      <div class="project-body">
+        <div class="project-title">${p.title}</div>
+        <div class="project-desc">${p.desc}</div>
+        <div class="project-tags">${tags}</div>
+        <div class="project-links">${gb}${db}</div>
+      </div></div>`;
+  }).join('');
+  const l=document.getElementById('projects_list');
+  if(l) l.innerHTML = projects.map(p=>`
+    <div class="edit-list-item"><span>${p.title}</span>
+    <button class="del-btn" onclick="deleteItem('projects',${p.id})"><i class="fas fa-trash"></i></button></div>`).join('');
+}
+
+function renderCerts(){
+  const g=document.getElementById('certs_display');
+  if(g) g.innerHTML = certs.length
+    ? certs.map(c=>`<div class="cert-card">
+        <div class="cert-icon"><i class="fas fa-certificate"></i></div>
+        <div><div class="cert-title">${c.title}</div>
+        <div class="cert-issuer">${c.issuer}</div>
+        <div class="cert-date">${c.date}</div>
+        ${c.link?`<a href="${c.link}" target="_blank" class="cert-link">View Certificate ↗</a>`:''}</div>
+      </div>`).join('')
+    : `<div class="empty-state"><i class="fas fa-certificate"></i>No certifications yet</div>`;
+  const l=document.getElementById('certs_list');
+  if(l) l.innerHTML = certs.map(c=>`
+    <div class="edit-list-item"><span>${c.title} — ${c.issuer}</span>
+    <button class="del-btn" onclick="deleteItem('certs',${c.id})"><i class="fas fa-trash"></i></button></div>`).join('');
+}
+
+function renderExperience(){
+  const el=document.getElementById('experience_display');
+  if(el) el.innerHTML = experience.length
+    ? experience.map(e=>`<div class="timeline-item"><div class="timeline-card">
+        <div class="timeline-role">${e.role}</div>
+        <div class="timeline-company">${e.company}</div>
+        <div class="timeline-meta"><span>${e.duration}</span><span>${e.type}</span></div>
+        ${e.desc?`<div class="timeline-desc">${e.desc}</div>`:''}
+      </div></div>`).join('')
+    : `<div class="empty-state"><i class="fas fa-briefcase"></i>No experience yet</div>`;
+  const l=document.getElementById('experience_list');
+  if(l) l.innerHTML = experience.map(e=>`
+    <div class="edit-list-item"><span>${e.role} @ ${e.company}</span>
+    <button class="del-btn" onclick="deleteItem('experience',${e.id})"><i class="fas fa-trash"></i></button></div>`).join('');
+}
+
+function renderEducation(){
+  const el=document.getElementById('education_display');
+  if(el) el.innerHTML = education.length
+    ? education.map(e=>`<div class="timeline-item"><div class="timeline-card">
+        <div class="timeline-role">${e.degree}</div>
+        <div class="timeline-company">${e.school}</div>
+        <div class="timeline-meta"><span>${e.year}</span>${e.grade?`<span>${e.grade}</span>`:''}</div>
+      </div></div>`).join('')
+    : `<div class="empty-state"><i class="fas fa-graduation-cap"></i>No education yet</div>`;
+  const l=document.getElementById('education_list');
+  if(l) l.innerHTML = education.map(e=>`
+    <div class="edit-list-item"><span>${e.degree} — ${e.school}</span>
+    <button class="del-btn" onclick="deleteItem('education',${e.id})"><i class="fas fa-trash"></i></button></div>`).join('');
+}
+
+function renderMessages(){
+  const l=document.getElementById('messages_list');
+  if(!l) return;
+  l.innerHTML = messages.length
+    ? [...messages].reverse().map(m=>`<div class="msg-card">
+        <div class="msg-meta">From: <strong>${m.name}</strong> &lt;${m.email}&gt;${m.phone?' · '+m.phone:''} · ${m.date}</div>
+        <div class="msg-subject">Subject: ${m.subject||'(No subject)'}</div>
+        <div class="msg-body">${m.message}</div>
+      </div>`).join('')
+    : `<div class="no-msgs"><i class="fas fa-inbox"></i>No messages yet.</div>`;
+}
+
+function renderAll(){
+  applyProfile();
+  renderSkills(); renderProjects(); renderCerts();
+  renderExperience(); renderEducation();
+}
+
+function saveProfile(){
+  const g = id => { const el=document.getElementById(id); return el ? el.value : ''; };
+  profile.name     = g('e_name').trim()     || profile.name;
+  profile.role     = g('e_role').trim()     || profile.role;
+  profile.tagline  = g('e_tagline').trim()  || profile.tagline;
+  profile.email    = g('e_email').trim()    || profile.email;
+  profile.phone    = g('e_phone').trim()    || profile.phone;
+  profile.location = g('e_location').trim() || profile.location;
+  profile.linkedin = g('e_linkedin').trim() || profile.linkedin;
+  profile.github   = g('e_github').trim()   || profile.github;
+  profile.leetcode = g('e_leetcode').trim();
+  profile.college  = g('e_college').trim()  || profile.college;
+  profile.cgpa     = g('e_cgpa').trim()     || profile.cgpa;
+  profile.about1   = g('e_about1').trim()   || profile.about1;
+  profile.about2   = g('e_about2').trim()   || profile.about2;
+  if(g('e_photo').trim()) profile.photo = g('e_photo').trim();
+  dbSet('profile', profile);
+  applyProfile();
+  showToast('✅ Profile updated on page!');
+}
+
+function flashSection(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.style.transition = 'outline .1s';
+  el.style.outline = '3px solid var(--gold)';
+  setTimeout(()=>{ el.style.outline = 'none'; }, 1200);
+}
+
+function saveSection(type){
+  dbSet('skills',skills); dbSet('projects',projects);
+  dbSet('certs',certs); dbSet('experience',experience); dbSet('education',education);
+  renderAll();
+  const sectionMap = {skills:'skills',projects:'projects',certs:'certifications',experience:'experience',education:'education'};
+  if(sectionMap[type]) flashSection(sectionMap[type]);
+  showToast('✅ Saved & updated on page!');
+}
+
+function saveAll(){
+  dbSet('skills',skills); dbSet('projects',projects);
+  dbSet('certs',certs); dbSet('experience',experience); dbSet('education',education);
+  renderAll();
+  showToast('✅ Saved!');
+}
+
+function saveExperience(){
+  const role = v('ex_role');
+  if(role){
+    experience.push({id:uid(),role,company:v('ex_company'),duration:v('ex_duration'),type:v('ex_type'),desc:v('ex_desc')});
+    cl('ex_role','ex_company','ex_duration','ex_type','ex_desc');
+    showToast('➕ Added & saved!');
+  } else {
+    showToast('✅ Experience saved!');
+  }
+  saveSection('experience');
+}
+
+function addSkill(){
+  const name=v('new_skill'), icon=v('new_skill_icon');
+  if(!name) return showToast('⚠️ Enter skill name');
+  skills.push({id:uid(),name,icon:icon||'fas fa-star'});
+  cl('new_skill','new_skill_icon');
+  saveSection('skills');
+}
+function addProject(){
+  const title=v('p_title'); if(!title) return showToast('⚠️ Enter project title');
+  projects.push({id:uid(),title,desc:v('p_desc'),tech:v('p_tech'),github:v('p_github'),demo:v('p_demo'),img:v('p_img')});
+  cl('p_title','p_desc','p_tech','p_github','p_demo','p_img');
+  saveSection('projects');
+}
+function addCert(){
+  const title=v('c_title'); if(!title) return showToast('⚠️ Enter cert title');
+  certs.push({id:uid(),title,issuer:v('c_issuer'),date:v('c_date'),link:v('c_link')});
+  cl('c_title','c_issuer','c_date','c_link');
+  saveSection('certs');
+}
+function addExperience(){
+  const role=v('ex_role'); if(!role) return showToast('⚠️ Enter role');
+  experience.push({id:uid(),role,company:v('ex_company'),duration:v('ex_duration'),type:v('ex_type'),desc:v('ex_desc')});
+  cl('ex_role','ex_company','ex_duration','ex_type','ex_desc');
+  saveSection('experience');
+}
+function addEducation(){
+  const degree=v('edu_degree'); if(!degree) return showToast('⚠️ Enter degree');
+  education.push({id:uid(),degree,school:v('edu_school'),year:v('edu_year'),grade:v('edu_grade')});
+  cl('edu_degree','edu_school','edu_year','edu_grade');
+  saveSection('education');
+}
+function deleteItem(type,id){
+  if(type==='skills')     skills=skills.filter(i=>i.id!==id);
+  if(type==='projects')   projects=projects.filter(i=>i.id!==id);
+  if(type==='certs')      certs=certs.filter(i=>i.id!==id);
+  if(type==='experience') experience=experience.filter(i=>i.id!==id);
+  if(type==='education')  education=education.filter(i=>i.id!==id);
+  saveAll();
+}
+function clearMessages(){
+  if(!confirm('Clear all messages?')) return;
+  messages=[]; dbSet('messages',messages); renderMessages(); showToast('🗑️ Cleared');
+}
+
+function v(id){ const e=document.getElementById(id); return e?e.value.trim():''; }
+function cl(...ids){ ids.forEach(id=>{const e=document.getElementById(id);if(e)e.value='';}); }
+
+function saveEmailConfig(){
+  emailCfg.publicKey  = v('setup_pubkey');
+  emailCfg.serviceId  = v('setup_serviceid');
+  emailCfg.templateId = v('setup_templateid');
+  dbSet('emailConfig',emailCfg);
+  if(emailCfg.publicKey){ try{emailjs.init(emailCfg.publicKey);}catch(e){} showToast('✅ Email config saved!'); }
+  else showToast('⚠️ Enter your EmailJS Public Key');
+}
+
+async function sendMessage(){
+  const name=v('f_name'), email=v('f_email'), phone=v('f_phone_form');
+  const subject=v('f_subject'), message=v('f_message');
+  if(!name||!email||!message){ showToast('⚠️ Fill Name, Email and Message'); return; }
+  const btn=document.getElementById('send_btn');
+  btn.disabled=true; btn.innerHTML='Sending… <i class="fas fa-spinner fa-spin"></i>';
+  const msg={id:uid(),name,email,phone,subject,message,
+    date:new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})};
+  messages.push(msg); dbSet('messages',messages);
+  let emailSent=false;
+  if(emailCfg.publicKey && emailCfg.serviceId && emailCfg.templateId){
+    try{
+      await emailjs.send(emailCfg.serviceId, emailCfg.templateId,
+        {from_name:name, from_email:email, phone, subject, message, to_email:profile.email});
+      emailSent=true;
+    }catch(err){ console.error('EmailJS:',err); }
+  }
+  cl('f_name','f_email','f_phone_form','f_subject','f_message');
+  btn.disabled=false; btn.innerHTML='Send Message <i class="fas fa-paper-plane"></i>';
+  const succ=document.getElementById('form_success');
+  const errEl=document.getElementById('form_error');
+  if(emailSent){
+    succ.textContent='✅ Message sent to '+profile.email+'! I\'ll get back to you soon.';
+    succ.style.display='block'; errEl.style.display='none';
+  } else {
+    succ.textContent='💾 Message saved! Set up email in ✏️ → ⚙️ Email tab to receive on Gmail.';
+    succ.style.display='block'; errEl.style.display='none';
+  }
+  setTimeout(()=>{succ.style.display='none';errEl.style.display='none'},5000);
+  showToast(emailSent?'📬 Message sent!':'💾 Message saved!');
+}
+
+function togglePanel(){
+  document.getElementById('editPanel').classList.contains('open') ? closePanel() : openPanel();
+}
+function openPanel(){
+  document.getElementById('editPanel').classList.add('open');
+  document.getElementById('panelOverlay').classList.add('open');
+  fillProfileFields(); fillEmailFields();
+  renderSkills(); renderProjects(); renderCerts();
+  renderExperience(); renderEducation(); renderMessages();
+}
+function closePanel(){
+  document.getElementById('editPanel').classList.remove('open');
+  document.getElementById('panelOverlay').classList.remove('open');
+}
+function fillProfileFields(){
+  const p = profile;
+  const fields = {
+    e_name:p.name, e_role:p.role, e_tagline:p.tagline, e_email:p.email,
+    e_phone:p.phone, e_location:p.location, e_linkedin:p.linkedin,
+    e_github:p.github, e_leetcode:p.leetcode||'', e_college:p.college,
+    e_cgpa:p.cgpa, e_about1:p.about1, e_about2:p.about2, e_photo:p.photo
+  };
+  Object.entries(fields).forEach(([id,val])=>{ const el=document.getElementById(id); if(el) el.value=val||''; });
+}
+function fillEmailFields(){
+  const fields = {setup_pubkey:emailCfg.publicKey, setup_serviceid:emailCfg.serviceId, setup_templateid:emailCfg.templateId};
+  Object.entries(fields).forEach(([id,val])=>{ const el=document.getElementById(id); if(el) el.value=val||''; });
+}
+function switchTab(name){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  const btn = document.querySelector(`[onclick="switchTab('${name}')"]`);
+  if(btn) btn.classList.add('active');
+  const tab = document.getElementById('tab-'+name);
+  if(tab) tab.classList.add('active');
+  if(name==='messages') renderMessages();
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.opacity='1';
+  clearTimeout(t._t); t._t=setTimeout(()=>t.style.opacity='0',2500);
+}
+
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY>30);
+});
+document.getElementById('footer_year').textContent = new Date().getFullYear();
+if(emailCfg.publicKey){ try{emailjs.init(emailCfg.publicKey);}catch(e){} }
+renderAll();
+</script>
+</body>
+</html>
