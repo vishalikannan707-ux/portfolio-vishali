@@ -14,15 +14,15 @@
   --border:   #1e1e2e;
 
   /* ── SILVER SPECTRUM ── */
-  --silver:        #c8d0da;
-  --silver2:       #dde4ec;
-  --silver-bright: #f0f4f8;
-  --silver-dim:    #8a96a4;
-  --silver-glow:   rgba(200, 208, 218, 0.15);
-  --silver-border: rgba(200, 208, 218, 0.25);
+  --silver:        #0A61C9;
+  --silver2:       #064089;
+  --silver-bright: #07326A;
+  --silver-dim:    #064089;
+  --silver-glow:   rgba(10,97,201,0.15);
+  --silver-border: rgba(7,50,106,0.25);
 
   /* ── ACCENT & TEXT ── */
-  --accent:   #7ba7c8;
+  --accent:   #0A61C9;
   --text:     #e0e6ed;
   --muted:    #6a7482;
 
